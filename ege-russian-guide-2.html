@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ЕГЭ Русский — Конспект</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --card: #13161e;
+    --card2: #1a1e2a;
+    --accent: #e8ff47;
+    --accent2: #ff6b47;
+    --accent3: #47b8ff;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --border: #252a38;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Noise texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    line-height: 1.05;
+    color: #fff;
+  }
+
+  h1 span {
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* Score display */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+
+  .score-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--accent2);
+  }
+
+  .score-label { font-size: 13px; color: var(--muted); }
+
+  .score-track {
+    flex: 1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .section-title::before {
+    content: '';
+    height: 1px;
+    width: 24px;
+    background: var(--border);
+  }
+
+  /* Priority badge */
+  .badge {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .badge-fast { background: #1a2e00; color: var(--accent); }
+  .badge-medium { background: #2a1500; color: var(--accent2); }
+  .badge-deep { background: #001a2e; color: var(--accent3); }
+
+  /* Task card */
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .task-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    border-radius: 3px 0 0 3px;
+    transition: opacity 0.2s;
+  }
+
+  .task-card.fast::before { background: var(--accent); }
+  .task-card.medium::before { background: var(--accent2); }
+  .task-card.deep::before { background: var(--accent3); }
+
+  .task-card:hover {
+    border-color: #3a3f50;
+    transform: translateY(-1px);
+  }
+
+  .task-card.open {
+    background: var(--card2);
+    border-color: #3a3f50;
+  }
+
+  .task-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .task-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 36px;
+  }
+
+  .task-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .task-status {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .status-wrong { background: #2a0a0a; color: #ff6b6b; }
+  .status-ok { background: #0a1a0a; color: #4ade80; }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 12px;
+    transition: transform 0.3s;
+    flex-shrink: 0;
+  }
+
+  .task-card.open .chevron { transform: rotate(180deg); }
+
+  .task-body {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    animation: fadeDown 0.25s ease both;
+  }
+
+  .task-card.open .task-body { display: block; }
+
+  /* Content blocks */
+  .rule-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .rule-block strong {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .rule-block em {
+    color: var(--accent3);
+    font-style: normal;
+  }
+
+  .method-tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #1e2435;
+    color: var(--accent3);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .trap-box {
+    background: #1a0d00;
+    border: 1px solid #3d2000;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #ffa366;
+    margin-top: 10px;
+    line-height: 1.6;
+  }
+
+  .trap-box::before {
+    content: '⚠ Ловушка: ';
+    font-weight: 700;
+  }
+
+  /* Examples */
+  .examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .ex-tag {
+    background: #13161e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 13px;
+    color: #c8cad4;
+  }
+
+  .ex-tag .stress {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Algorithm steps */
+  .algo {
+    counter-reset: step;
+    margin-top: 10px;
+  }
+
+  .algo-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    align-items: flex-start;
+  }
+
+  .algo-step::before {
+    counter-increment: step;
+    content: counter(step);
+    min-width: 24px;
+    height: 24px;
+    background: #1e2435;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent3);
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-family: 'Unbounded', sans-serif;
+  }
+
+  /* Mini table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  th {
+    text-align: left;
+    padding: 8px 12px;
+    background: #1a1e2a;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 400;
+  }
+
+  td {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    color: #c8cad4;
+    line-height: 1.5;
+  }
+
+  td strong { color: var(--accent); }
+
+  /* Strategy block */
+  .strategy {
+    background: linear-gradient(135deg, #0d1a00, #001a0d);
+    border: 1px solid #1e3a00;
+    border-radius: 16px;
+    padding: 24px;
+    margin-top: 32px;
+    animation: fadeUp 0.5s 0.4s ease both;
+  }
+
+  .strategy h3 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .day-plan {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+
+  .day {
+    background: #0a1400;
+    border: 1px solid #1e3a00;
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .day-label {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    letter-spacing: 0.15em;
+  }
+
+  .day ul {
+    list-style: none;
+    font-size: 13px;
+    color: #9abb7a;
+    line-height: 1.8;
+  }
+
+  .day ul li::before {
+    content: '→ ';
+    color: var(--muted);
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(2) { animation-delay: 0.15s; }
+  .section:nth-child(3) { animation-delay: 0.25s; }
+  .section:nth-child(4) { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="label">ЕГЭ · Русский язык · Личный план</div>
+    <h1>Закрываем<br><span>пробелы</span></h1>
+    <p class="subtitle">Только задания с ошибками. Только то, что даст баллы быстрее всего.</p>
+
+    <div class="score-bar">
+      <div>
+        <div class="score-num" id="scoreNow">~16</div>
+        <div class="score-label">баллов сейчас</div>
+      </div>
+      <div class="score-track">
+        <div class="score-fill" id="scoreFill"></div>
+      </div>
+      <div>
+        <div class="score-num" style="color:var(--accent)">+9</div>
+        <div class="score-label">потенциал роста</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAST -->
+  <div class="section">
+    <div class="section-title">Быстрые баллы</div>
+
+    <div class="task-card fast" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 4</div>
+        <div class="task-title">Ударения (Орфоэпия)</div>
+        <span class="badge badge-fast">2–3 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📇 Метод: карточки Anki/Quizlet</div>
+        <div class="rule-block">
+          <strong>Суть:</strong> Только слова из официального словника ФИПИ. Их ~400, реально сложных ~60.<br>
+          Учи <em>группами по смыслу</em>: глаголы прошедшего времени, причастия, слова с «-ировать».
+        </div>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Слова из официального словника ФИПИ (самые частые):</p>
+        <div class="examples">
+          <div class="ex-tag">кл<span class="stress">а</span>ла</div>
+          <div class="ex-tag">начал<span class="stress">а</span></div>
+          <div class="ex-tag">звон<span class="stress">и</span>т</div>
+          <div class="ex-tag">прин<span class="stress">я</span>та</div>
+          <div class="ex-tag">з<span class="stress">а</span>нял</div>
+          <div class="ex-tag">занял<span class="stress">а</span></div>
+          <div class="ex-tag"><span class="stress">то</span>рты</div>
+          <div class="ex-tag">бал<span class="stress">о</span>ванный</div>
+          <div class="ex-tag">закУпорить</div>
+          <div class="ex-tag">донельз<span class="stress">я</span></div>
+          <div class="ex-tag">к<span class="stress">а</span>талог</div>
+          <div class="ex-tag">кварт<span class="stress">а</span>л</div>
+          <div class="ex-tag">стол<span class="stress">я</span>р (как мал<span class="stress">я</span>р)</div>
+          <div class="ex-tag">эксп<span class="stress">е</span>рт</div>
+        </div>
+        <div class="rule-block" style="margin-top:10px;">
+          <strong>Глаголы прош. вр. ж. р.</strong> — почти всегда ударение на <em>последний слог</em>:<br>
+          брал<strong>а</strong>, взял<strong>а</strong>, гнал<strong>а</strong>, дал<strong>а</strong>, жил<strong>а</strong>, звал<strong>а</strong>, лил<strong>а</strong>, пил<strong>а</strong>, рвал<strong>а</strong>, спал<strong>а</strong>
+        </div>
+        <div class="trap-box">«Звонит» — только звонИт, позвонИт, перезвонИт. Никакого «зво́нит» на ЕГЭ нет и быть не может.</div>
+      </div>
+    </div>
+
+    <div class="task-card fast" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 7</div>
+        <div class="task-title">Морфологические нормы</div>
+        <span class="badge badge-fast">3–4 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📋 Метод: таблица + квиз</div>
+        <table>
+          <tr><th>Проблемная зона</th><th>Правило / Пример</th></tr>
+          <tr><td><strong>Им. пад. мн. ч.</strong></td><td>директор<strong>а</strong>, профессор<strong>а</strong>, НО инженер<strong>ы</strong>, лектор<strong>ы</strong></td></tr>
+          <tr><td><strong>Род. пад. мн. ч.</strong></td><td>носк<strong>ов</strong>, помидор<strong>ов</strong>, НО чулок, туфель, яблок (без окончания)</td></tr>
+          <tr><td><strong>Степени прилаг.</strong></td><td>«более красивый» ✓ · «самый красивейший» ✗ (двойная)</td></tr>
+          <tr><td><strong>Числительные</strong></td><td>с <em>пятьюстами</em> рублями (не «пятиста»)</td></tr>
+          <tr><td><strong>Деепричастие</strong></td><td>субъект дееприч. = субъект глагола: «Читая книгу, я думал» ✓</td></tr>
+        </table>
+        <div class="trap-box">«Оба» — м/ср. род, «обе» — ж. род. «Обоих студентов», но «обеих студенток».</div>
+      </div>
+    </div>
+
+    <div class="task-card fast" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 11</div>
+        <div class="task-title">Суффиксы (-ива-/-ыва- и др.)</div>
+        <span class="badge badge-fast">2–3 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">🔢 Метод: алгоритм (учи последовательность, не слова)</div>
+        <div class="rule-block">
+          <strong>Глаголы -ива-/-ыва- vs -ова-/-ева-:</strong><br>
+          Подставь «я» + 1-е лицо наст. вр.:
+          <em>«я задумываю»</em> → пишем <strong>-ыва-</strong> (задумывать)<br>
+          <em>«я рискую»</em> → пишем <strong>-ова-</strong> (рисковать)
+        </div>
+        <div class="rule-block">
+          <strong>Прилагательные -ив-/-ев-:</strong><br>
+          Под ударением → <strong>-ив-</strong> (красИвый)<br>
+          Без ударения → <strong>-ев-</strong> (бол<em>е</em>вой)
+        </div>
+        <div class="rule-block">
+          <strong>Существительные -ик-/-ек-:</strong><br>
+          Если при склонении буква <em>выпадает</em> → <strong>-ек-</strong> (замочек — замочка)<br>
+          Если <em>не выпадает</em> → <strong>-ик-</strong> (ключик — ключика)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PUNCTUATION -->
+  <div class="section">
+    <div class="section-title">Пунктуация — главный резерв</div>
+
+    <div class="task-card medium" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 16</div>
+        <div class="task-title">Запятые в простом осложнённом предложении</div>
+        <span class="badge badge-medium">5–7 дней</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">✏️ Метод: разбор схем предложений</div>
+        <div class="rule-block">
+          <strong>Общий второстепенный член</strong> — главная ловушка:<br>
+          «Утром дул ветер и шёл дождь» → запятая <em>не нужна</em> (общее «утром»)<br>
+          «Дул ветер, и дети не пошли гулять» → запятая <em>нужна</em> (разные основы)
+        </div>
+        <div class="algo">
+          <div class="algo-step">Найди все грамматические основы (кто? + что делает?)</div>
+          <div class="algo-step">Если основа одна → ищи обособленные обороты (причастный, деепричастный, с «несмотря на»)</div>
+          <div class="algo-step">Если основ две и они соединены «и/да» → ищи общий член. Есть общий = нет запятой</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card medium" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 18</div>
+        <div class="task-title">Вводные слова</div>
+        <span class="badge badge-medium">3–4 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📝 Метод: выучить список «лже-вводных»</div>
+        <div class="rule-block">
+          <strong>Вводные (выделяем запятыми):</strong><br>
+          <em>конечно, безусловно, итак, следовательно, во-первых, кажется, пожалуй, видимо, по-моему</em>
+        </div>
+        <div class="rule-block">
+          <strong>НЕ вводные — запятую не ставим:</strong><br>
+          <em>однако</em> (в середине = вводное, в начале = союз «но»)<br>
+          <em>ведь, вдруг, якобы, вряд ли, примерно, как будто, между тем, поэтому</em>
+        </div>
+        <div class="trap-box">«Наконец» — вводное (= «в конце концов»), но НЕ вводное в смысле «в итоге» (наконец-то добрались).</div>
+        <div class="trap-box">«Однако» в начале предложения = союз, запятую ставить только если после него вводное слово.</div>
+      </div>
+    </div>
+
+    <div class="task-card medium" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 19</div>
+        <div class="task-title">Запятые в сложноподчинённом предложении</div>
+        <span class="badge badge-medium">5–7 дней</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📐 Метод: рисуй схемы [главная] + (придаточная)</div>
+        <div class="algo">
+          <div class="algo-step">Найди союз/союзное слово (что, который, когда, потому что, хотя, если…)</div>
+          <div class="algo-step">Выдели границы придаточного — запятые ставятся по границам</div>
+          <div class="algo-step">Проверь: союз «и» между придаточными — нужна ли запятая? (однородные придаточные + один подчинительный союз = запятая не нужна)</div>
+        </div>
+        <div class="trap-box">«Что» после «то»: «Мне кажется то, что…» — запятая перед «что», не перед «то».</div>
+        <div class="rule-block">
+          <strong>Сложный союз «потому что», «для того чтобы»:</strong><br>
+          Запятая либо перед всем союзом, либо внутри него (зависит от логического ударения). Чаще — перед всем: <em>«Я пришёл, потому что хотел»</em>.
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card medium" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 21</div>
+        <div class="task-title">Пунктуация в сложном предложении с разными связями</div>
+        <span class="badge badge-medium">4–5 дней</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📐 Метод: разбивка на части + схема</div>
+        <div class="rule-block">
+          <strong>Стратегия:</strong> Предложение с бессоюзной + сочинительной + подчинительной связью. Разбивай на блоки:<br>
+          1) Найди все основы<br>
+          2) Определи тип связи между каждой парой частей<br>
+          3) Ставь знаки по каждому типу отдельно
+        </div>
+        <div class="rule-block">
+          <strong>Бессоюзие:</strong> запятая (перечисление), двоеточие (причина, пояснение), тире (следствие, противопоставление, время+условие)
+        </div>
+        <div class="trap-box">Когда рядом стоят два союза («и когда», «но если»): если можно убрать второй союз и смысл не потеряется — запятая между ними нужна.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEEPER -->
+  <div class="section">
+    <div class="section-title">Чуть глубже (но тоже реально)</div>
+
+    <div class="task-card deep" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 1</div>
+        <div class="task-title">Главная информация текста</div>
+        <span class="badge badge-deep">1–2 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="rule-block">
+          <strong>Алгоритм:</strong> Прочитай текст → сформулируй главную мысль одним предложением → из 5 вариантов выбери два, где нет искажений, лишних деталей и нет замены частного общим (или наоборот).
+        </div>
+        <div class="trap-box">Неверный ответ почти всегда содержит слово из текста, но с другим смыслом или слишком широкое/узкое утверждение.</div>
+      </div>
+    </div>
+
+    <div class="task-card deep" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 3, 9, 10</div>
+        <div class="task-title">Стиль, корни, приставки</div>
+        <span class="badge badge-deep">Практика</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="rule-block">
+          <strong>№ 3 (стилистический анализ):</strong> Учи маркеры стилей: книжная/разговорная лексика, термины, оценочные слова. Читай задание внимательно — обычно один вариант явно не подходит по стилю.
+        </div>
+        <div class="rule-block">
+          <strong>№ 9 (корни с чередованием):</strong> Это не приставки — это гласные в корне!<br>
+          Учи корни двух типов:<br>
+          — зависят от <em>ударения</em>: гар-/гор-, зар-/зор-, клан-/клон-, твар-/твор-<br>
+          — зависят от <em>суффикса или следующей буквы</em>: бер-/бир-, мер-/мир-, стел-/стил-, кас-/кос-
+        </div>
+        <div class="rule-block">
+          <strong>№ 10 (приставки):</strong> ПРЕ-/ПРИ- учи через значения: при- = приближение, неполнота, присоединение; пре- = «очень» или «пере-». Приставки на з/с — перед звонкой З, перед глухой С.
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card deep" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 12</div>
+        <div class="task-title">Спряжения и суффиксы причастий</div>
+        <span class="badge badge-deep">4–5 дней</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">🔢 Метод: алгоритм + таблица исключений</div>
+        <div class="algo">
+          <div class="algo-step">Определи время слова</div>
+          <div class="algo-step">Если <strong>прошедшее</strong> → пишем ту же гласную, что в инфинитиве: <em>«лаЯл»</em> ← «лаЯть», <em>«клЕил»</em> ← «клЕить»</div>
+          <div class="algo-step">Если <strong>настоящее</strong> → определи спряжение: 1-е = -е- (пишет), 2-е = -и- (дышит)</div>
+          <div class="algo-step">Суффикс причастия: от 1-го спр. → -ущ-/-ющ-, от 2-го спр. → -ащ-/-ящ-</div>
+        </div>
+        <div class="rule-block">
+          <strong>Глаголы-исключения (2-е спр.):</strong><br>
+          <em>гнать, держать, дышать, слышать, видеть, ненавидеть, зависеть, терпеть, вертеть, обидеть, смотреть</em>
+        </div>
+        <div class="trap-box">«Стелить» — исключение 1-го спр.: стелет, стелющий. «Клеить» → 2-е спр.: клеящий.</div>
+        <div class="rule-block">
+          <strong>⚠ Исключение для страдательных причастий прош. вр.:</strong><br>
+          Если инфинитив на <em>-ить</em> → в причастии пишется <strong>-енн-</strong> (буква «и» не переходит в суффикс):<br>
+          скле<strong>и</strong>ть → скле<strong>е</strong>нный · укра<strong>и</strong>ть → укра<strong>де</strong>нный · заkле<strong>и</strong>ть → закле<strong>е</strong>нный
+        </div>
+      </div>
+    </div>
+
+    <div class="task-card deep" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 15</div>
+        <div class="task-title">Н и НН в разных частях речи</div>
+        <span class="badge badge-deep">5–7 дней</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">🔢 Метод: 4 условия для НН в причастиях</div>
+        <div class="rule-block">
+          <strong>Причастие/отглагольное прил. → НН если хотя бы одно из 4:</strong><br>
+          1. есть приставка (кроме не-): <em>зак<strong>ра</strong>шенный</em><br>
+          2. есть зависимое слово: <em>крашенный <strong>мастером</strong></em><br>
+          3. суффикс -ова-/-ева-: <em>маринованный</em><br>
+          4. от глагола сов. вида: <em>решённый (решить — сов. в.)</em><br>
+          Ни одного → <strong>Н</strong>: <em>крашеный пол</em>
+        </div>
+        <div class="rule-block">
+          <strong>Прилагательное от существительного:</strong><br>
+          -ин-, -ан-, -ян- → <strong>Н</strong> (кожаный, гусиный)<br>
+          Исключения: стеклЯнный, оловЯнный, деревЯнный<br>
+          -онн-, -енн- → <strong>НН</strong> (революционный, жизненный)
+        </div>
+        <div class="trap-box">Краткое причастие — всегда Н: «задача решенА». Краткое прилагательное сохраняет полную форму: «она рассеЯнна» (рассеянная).</div>
+      </div>
+    </div>
+
+    <div class="task-card deep" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 25</div>
+        <div class="task-title">Средства связи предложений</div>
+        <span class="badge badge-deep">2–3 дня</span>
+        <div class="task-status status-wrong">✕</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">📝 Метод: ищи связь именно с предыдущим предложением</div>
+        <div class="rule-block">
+          <strong>Что чаще всего просят найти:</strong><br>
+          — <em>Личное местоимение</em> (он, она, они, его, её)<br>
+          — <em>Указательное местоимение</em> (это, такой, тот, там, тогда)<br>
+          — <em>Лексический повтор</em> (то же слово или однокоренное)<br>
+          — <em>Форма слова</em> (то же слово в другом падеже/числе — не синоним!)<br>
+          — <em>Союз</em> в начале предложения (но, однако, и, а, зато)
+        </div>
+        <div class="algo">
+          <div class="algo-step">Прочитай указанное предложение и предыдущее</div>
+          <div class="algo-step">Найди слово в начале предложения, которое отсылает назад</div>
+          <div class="algo-step">Проверь: убери это слово — потеряется ли связь? Если да — это ответ</div>
+        </div>
+        <div class="trap-box">«Форма слова» ≠ однокоренное. «Лес» и «лесной» — однокоренные. «Лес» и «леса» — форма слова.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: BONUS -->
+  <div class="section">
+    <div class="section-title">Закрепление (у тебя «+», но стоит знать)</div>
+
+    <div class="task-card fast" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 8</div>
+        <div class="task-title">Синтаксические нормы</div>
+        <span class="badge badge-fast">Повторение</span>
+        <div class="task-status status-ok">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">🔍 Метод: ищи «триггеры» — сигнальные конструкции</div>
+        <div class="rule-block">
+          <strong>Топ триггеров в задании №8:</strong><br>
+          — <em>Причастный оборот</em> → проверь, согласовано ли окончание с определяемым словом<br>
+          — <em>«не только…, но и…»</em> → части должны быть однородными по структуре<br>
+          — <em>Деепричастие</em> → субъект деепричастия = субъект глагола<br>
+          — <em>«Благодаря», «вопреки», «согласно»</em> → управляют дательным падежом (согласно <em>приказу</em>, а не приказа)<br>
+          — <em>Косвенная речь</em> → не должно быть «что он сказал, что я…» (местоимения путаются)
+        </div>
+        <div class="trap-box">«Оплатить проезд» (вин. п.) — правильно. «Оплатить за проезд» — ошибка управления.</div>
+      </div>
+    </div>
+
+    <div class="task-card fast" onclick="toggle(this)">
+      <div class="task-header">
+        <div class="task-num">№ 14</div>
+        <div class="task-title">Слитное / раздельное написание</div>
+        <span class="badge badge-fast">2–3 дня</span>
+        <div class="task-status status-ok">✓</div>
+        <div class="chevron">▼</div>
+      </div>
+      <div class="task-body">
+        <div class="method-tag">🕵️ Метод: топ-5 союзов-шпионов</div>
+        <div class="rule-block">
+          <strong>Союз vs предлог+местоимение — как различить:</strong><br>
+          Замени на синоним или задай вопрос:
+        </div>
+        <table>
+          <tr><th>Союз (слитно)</th><th>Предлог+мест. (раздельно)</th></tr>
+          <tr><td><strong>зато</strong> = «но»: я устал, <em>зато</em> доволен</td><td><strong>за то</strong>: наказали <em>за то</em> дело</td></tr>
+          <tr><td><strong>чтобы</strong> = «для того чтобы»</td><td><strong>что бы</strong>: <em>что бы</em> мне почитать?</td></tr>
+          <tr><td><strong>тоже / также</strong> = «и»: я <em>тоже</em> пойду</td><td><strong>то же / так же</strong>: сделай <em>то же</em> самое</td></tr>
+          <tr><td><strong>причём</strong> = «к тому же»</td><td><strong>при чём</strong>: <em>при чём</em> тут я?</td></tr>
+          <tr><td><strong>ввиду</strong> = «из-за»: <em>ввиду</em> дождя</td><td><strong>в виду</strong>: имей <em>в виду</em></td></tr>
+        </table>
+        <div class="trap-box">Главный лайфхак: вставь слово между — «за это то», «что-нибудь бы» — если вставка возможна, пиши раздельно.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAN -->
+  <div class="strategy">
+    <h3>⚡ Недельный план (минимум 30 мин/день)</h3>
+    <div class="day-plan">
+      <div class="day">
+        <div class="day-label">День 1–2</div>
+        <ul>
+          <li>Ударения: 30 слов (словник ФИПИ)</li>
+          <li>Суффиксы №11: алгоритм -ива-/-ова-</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="day-label">День 3–4</div>
+        <ul>
+          <li>Морф. нормы №7</li>
+          <li>Вводные слова №18: список</li>
+          <li>Н/НН №15: 4 условия</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="day-label">День 5–6</div>
+        <ul>
+          <li>Схемы СПП (№19)</li>
+          <li>Общий член (№16)</li>
+          <li>Спряжения №12: алгоритм</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="day-label">День 7</div>
+        <ul>
+          <li>Средства связи №25</li>
+          <li>Корни №9 + приставки №10</li>
+          <li>Прогон всех заданий</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(card) {
+    card.classList.toggle('open');
+  }
+
+  // Animate score bar
+  setTimeout(() => {
+    document.getElementById('scoreFill').style.width = '48%';
+  }, 400);
+</script>
+</body>
+</html>
